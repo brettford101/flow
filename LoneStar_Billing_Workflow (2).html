@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LoneStar Billing — Property Assessment Tool</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #0D1B2A;
+    --navy2: #162236;
+    --gold: #C9A84C;
+    --gold-l: #F0D98A;
+    --white: #ffffff;
+    --off: #F7F5F0;
+    --lgray: #EBEBEB;
+    --mgray: #888888;
+    --dgray: #3D3D3D;
+    --border: #D8D4CC;
+    --red-bg: #FDF0EF;
+    --red-b: #C0392B;
+    --red-t: #9B2B2B;
+    --grn-bg: #EBF8F2;
+    --grn-b: #1A7A4A;
+    --grn-t: #145C38;
+    --blu-bg: #EEF3FB;
+    --blu-b: #1A4A7A;
+    --blu-t: #143862;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background: var(--off); color: var(--dgray); font-size: 15px; line-height: 1.5; }
+
+  /* HEADER */
+  .site-header { background: var(--navy); padding: 0; }
+  .header-inner { max-width: 860px; margin: 0 auto; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; height: 64px; }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-star { width: 36px; height: 36px; }
+  .logo-text { font-size: 18px; font-weight: 700; color: var(--white); letter-spacing: 0.03em; }
+  .logo-sub { font-size: 11px; color: var(--gold); letter-spacing: 0.08em; text-transform: uppercase; display: block; margin-top: 1px; }
+  .header-tag { font-size: 12px; color: var(--mgray); }
+  .gold-bar { height: 3px; background: var(--gold); }
+
+  /* HERO */
+  .hero { background: var(--navy2); padding: 32px 24px; border-bottom: 3px solid var(--gold); }
+  .hero-inner { max-width: 860px; margin: 0 auto; }
+  .hero h1 { font-size: 26px; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+  .hero p { font-size: 14px; color: #9AA5B1; max-width: 620px; line-height: 1.6; }
+  .phase-strip { max-width: 860px; margin: 20px auto 0; display: flex; gap: 6px; }
+  .ph { flex: 1; }
+  .ph-bar { height: 4px; background: rgba(255,255,255,0.15); border-radius: 2px; transition: background 0.3s; margin-bottom: 5px; }
+  .ph-bar.active { background: var(--gold); }
+  .ph-bar.done { background: var(--grn-b); }
+  .ph-lbl { font-size: 11px; color: #6B7A8D; text-align: center; }
+  .ph-lbl.active { color: var(--gold); font-weight: 600; }
+  .ph-lbl.done { color: var(--grn-b); }
+
+  /* MAIN */
+  .main { max-width: 860px; margin: 0 auto; padding: 28px 24px 60px; }
+
+  /* PROGRESS */
+  .prog-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .prog-bar { flex: 1; height: 5px; background: var(--lgray); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--gold); border-radius: 3px; transition: width 0.4s ease; }
+  .prog-lbl { font-size: 12px; color: var(--mgray); white-space: nowrap; min-width: 100px; text-align: right; }
+
+  /* CARDS */
+  .card { background: var(--white); border: 1px solid var(--border); border-radius: 10px; padding: 24px 26px; margin-bottom: 16px; }
+  .step-eyebrow { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .step-q { font-size: 18px; font-weight: 600; color: var(--navy); line-height: 1.45; margin-bottom: 8px; }
+  .puc-badge { display: inline-block; font-size: 11px; color: var(--blu-t); background: var(--blu-bg); border: 1px solid #C5D6F0; border-radius: 4px; padding: 2px 8px; margin-bottom: 10px; font-family: monospace; }
+  .step-note { font-size: 13.5px; color: #555; line-height: 1.6; margin-bottom: 18px; padding: 10px 14px; background: var(--off); border-left: 3px solid var(--gold); border-radius: 0 6px 6px 0; }
+  .opts { display: flex; flex-direction: column; gap: 9px; }
+  .opt { background: var(--off); border: 1.5px solid var(--border); border-radius: 8px; padding: 12px 16px; cursor: pointer; font-size: 14px; color: var(--navy); text-align: left; transition: border-color 0.15s, background 0.15s; font-family: inherit; width: 100%; }
+  .opt:hover { border-color: var(--navy); background: var(--lgray); }
+  .opt.warn { border-color: #E0A0A0; background: #FEF6F6; color: var(--red-t); }
+  .opt.warn:hover { border-color: var(--red-b); background: var(--red-bg); }
+
+  /* TYPE BUTTONS */
+  .type-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .type-btn { background: var(--off); border: 2px solid var(--border); border-radius: 10px; padding: 18px 16px; cursor: pointer; text-align: center; transition: border-color 0.15s; font-family: inherit; }
+  .type-btn:hover { border-color: var(--navy); }
+  .type-btn .tb-t { font-size: 15px; font-weight: 700; color: var(--navy); margin-bottom: 5px; }
+  .type-btn .tb-s { font-size: 12.5px; color: var(--mgray); line-height: 1.4; }
+
+  /* BACK BUTTON */
+  .back-btn { background: none; border: 1px solid var(--border); border-radius: 6px; padding: 7px 14px; font-size: 13px; color: var(--mgray); cursor: pointer; margin-bottom: 16px; font-family: inherit; transition: border-color 0.15s; }
+  .back-btn:hover { border-color: var(--navy); color: var(--navy); }
+
+  /* VIOLATION */
+  .violation { background: var(--red-bg); border: 2px solid var(--red-b); border-radius: 10px; padding: 22px 24px; margin-bottom: 16px; }
+  .v-eyebrow { font-size: 11px; font-weight: 700; color: var(--red-b); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .v-title { font-size: 17px; font-weight: 700; color: var(--red-t); margin-bottom: 4px; }
+  .v-rule { font-size: 12px; color: var(--red-b); font-style: italic; margin-bottom: 12px; font-family: monospace; }
+  .v-body { font-size: 13.5px; color: var(--dgray); line-height: 1.65; margin-bottom: 14px; }
+  .v-exposure { background: rgba(192,57,43,0.08); border-radius: 6px; padding: 10px 14px; font-size: 13px; color: var(--red-t); margin-bottom: 14px; font-weight: 500; }
+  .v-fix { border-top: 1px solid #E8C0BC; padding-top: 14px; font-size: 13.5px; color: var(--dgray); }
+  .v-fix strong { color: var(--navy); }
+
+  /* SUCCESS */
+  .success { background: var(--grn-bg); border: 2px solid var(--grn-b); border-radius: 10px; padding: 22px 24px; margin-bottom: 16px; }
+  .s-eyebrow { font-size: 11px; font-weight: 700; color: var(--grn-b); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .s-title { font-size: 17px; font-weight: 700; color: var(--grn-t); margin-bottom: 8px; }
+  .s-body { font-size: 13.5px; color: var(--dgray); line-height: 1.65; margin-bottom: 14px; }
+  .checklist { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin-top: 10px; }
+  .checklist li { font-size: 12.5px; color: #2C5F40; padding: 3px 0; display: flex; align-items: flex-start; gap: 6px; }
+  .checklist li::before { content: "✓"; color: var(--grn-b); font-weight: 700; flex-shrink: 0; margin-top: 1px; }
+
+  /* RECOMMEND */
+  .recommend { background: var(--blu-bg); border: 2px solid var(--blu-b); border-radius: 10px; padding: 22px 24px; margin-bottom: 16px; }
+  .r-eyebrow { font-size: 11px; font-weight: 700; color: var(--blu-b); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .r-title { font-size: 17px; font-weight: 700; color: var(--blu-t); margin-bottom: 8px; }
+  .r-body { font-size: 13.5px; color: var(--dgray); line-height: 1.65; }
+
+  /* TRANSITION */
+  .transition-card { background: var(--navy); border-radius: 10px; padding: 22px 24px; margin-bottom: 16px; }
+  .tc-eyebrow { font-size: 11px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+  .tc-title { font-size: 17px; font-weight: 700; color: var(--white); margin-bottom: 8px; }
+  .tc-body { font-size: 13.5px; color: #9AA5B1; line-height: 1.65; margin-bottom: 16px; }
+  .tc-btn { background: var(--gold); border: none; border-radius: 7px; padding: 11px 22px; font-size: 14px; font-weight: 700; color: var(--navy); cursor: pointer; font-family: inherit; transition: opacity 0.15s; }
+  .tc-btn:hover { opacity: 0.9; }
+
+  /* RESTART */
+  .restart-btn { background: var(--navy); border: none; border-radius: 7px; padding: 11px 22px; font-size: 14px; font-weight: 600; color: var(--white); cursor: pointer; font-family: inherit; transition: opacity 0.15s; margin-top: 4px; }
+  .restart-btn:hover { opacity: 0.85; }
+
+  /* FOOTER */
+  .site-footer { background: var(--navy); padding: 20px 24px; text-align: center; margin-top: 40px; }
+  .site-footer p { font-size: 12px; color: #4A5568; }
+
+  @media (max-width: 600px) {
+    .type-grid { grid-template-columns: 1fr; }
+    .checklist { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 20px; }
+    .step-q { font-size: 16px; }
+    .header-tag { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo">
+      <svg class="logo-star" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="18,2 21.5,13 33,13 23.5,19.5 27,30.5 18,24 9,30.5 12.5,19.5 3,13 14.5,13" fill="none" stroke="#C9A84C" stroke-width="1.8"/>
+        <polygon points="18,7 20.5,15 29,15 22.5,20 25,28 18,23 11,28 13.5,20 7,15 15.5,15" fill="#C9A84C" opacity="0.25"/>
+      </svg>
+      <div>
+        <span class="logo-text">LoneStar Billing</span>
+        <span class="logo-sub">Texas Utility Billing &amp; Compliance</span>
+      </div>
+    </div>
+    <span class="header-tag">Property Assessment Tool</span>
+  </div>
+  <div class="gold-bar"></div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>Property Assessment &amp; PUC Compliance Checker</h1>
+    <p>Walk through every Texas PUC requirement for utility billing — from property registration through tenant statement line items. Identify violations and understand exactly what LoneStar Billing fixes.</p>
+    <div class="phase-strip">
+      <div class="ph"><div class="ph-bar" id="ph1"></div><div class="ph-lbl" id="phl1">Property Assessment</div></div>
+      <div class="ph"><div class="ph-bar" id="ph2"></div><div class="ph-lbl" id="phl2">Compliance Check</div></div>
+      <div class="ph"><div class="ph-bar" id="ph3"></div><div class="ph-lbl" id="phl3">Statement Review</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="prog-row">
+    <div class="prog-bar"><div class="prog-fill" id="prog" style="width:0%"></div></div>
+    <div class="prog-lbl" id="prog-lbl">Getting started</div>
+  </div>
+  <div id="main"></div>
+</div>
+
+<footer class="site-footer">
+  <p>LoneStar Billing — Texas Utility Billing &amp; Compliance Platform &nbsp;|&nbsp; Confidential &amp; Proprietary &nbsp;|&nbsp; References: Texas PUC §24.281, §24.283, Texas Water Code §13.505</p>
+</footer>
+
+<script>
+let phase = 1, history = [], current = 'start', billingType = null;
+
+function setPhase(p) {
+  phase = p;
+  [1,2,3].forEach(i => {
+    const bar = document.getElementById('ph'+i), lbl = document.getElementById('phl'+i);
+    bar.className = 'ph-bar' + (i<p?' done':i===p?' active':'');
+    lbl.className = 'ph-lbl' + (i<p?' done':i===p?' active':'');
+  });
+}
+function updateProgress(lbl, pct) {
+  document.getElementById('prog').style.width = Math.min(100,pct)+'%';
+  document.getElementById('prog-lbl').textContent = lbl;
+}
+function choose(id) { history.push(current); current=id; render(); window.scrollTo(0,0); }
+function goBack() {
+  if(!history.length) return;
+  current=history.pop();
+  if(current==='start'){phase=1;billingType=null;}
+  render(); window.scrollTo(0,0);
+}
+function restart() { history=[]; current='start'; phase=1; billingType=null; render(); }
+
+/* ═══════════════ PHASE 1 ═══════════════ */
+const P1 = {
+  start: { label:'Property Assessment', q:'Does the property currently bill tenants back for any utility costs?', note:'This determines which assessment path applies and whether the property has any PUC compliance obligations.',
+    opts:[{t:'No — the property absorbs all utility costs',n:'s1_pain'},{t:'Yes — using RUBS (ratio utility billing)',n:'s2_q1'},{t:'Yes — using submeters (billing by actual usage)',n:'s3_q1'}]},
+  s1_pain: { label:'Scenario 1 — Eating the Cost', q:'This property absorbs 100% of utility costs with no billback program.', note:'A 200-unit property losing $70/unit/month absorbs up to $168,000/year in costs that could be recovered from tenants. At a 5.5% cap rate that is up to $3M in lost asset value. There is no PUC compliance risk here — but the financial exposure is severe.',
+    opts:[{t:'Show me what I can recover and how',n:'s1_renewal'}]},
+  s1_renewal: { label:'Scenario 1', q:'When do your leases renew?', note:'Lease renewal timing determines when a new RUBS or submeter program can begin. New utility billing addendums must be presented at lease signing or renewal — they cannot be added mid-lease without tenant consent.',
+    opts:[{t:'Month-to-month',n:'s1_fast'},{t:'Within 6 months',n:'s1_fast'},{t:'6–12 months',n:'s1_plan'},{t:'12+ months / staggered',n:'s1_plan'}]},
+  s1_fast: { outcome:'recommend', title:'LoneStar Billing can onboard quickly', body:'With leases renewing soon, a PUC-compliant RUBS or submeter program can begin at the next renewal cycle. LoneStar Billing handles PUC registration, addendums, disclosures, formula setup, and ongoing billing — recovering 80–95% of utility costs from the first billing cycle.' },
+  s1_plan: { outcome:'recommend', title:'Start planning now for next renewal', body:'Use this time to complete PUC registration, build the RUBS formula, and prepare compliant addendums — so everything is ready at next renewal. Every month without a program is recoverable revenue left on the table.' },
+};
+
+/* ═══════════════ PHASE 2 — COMPLIANCE ═══════════════ */
+const P2_RUBS = [
+  {id:'s2_q1',label:'Scenario 2 — RUBS',q:'Are you registered with the Texas PUC?',note:'All Texas properties billing tenants for utilities must be PUC-registered. Non-registration is a violation regardless of whether billing is otherwise correct.',opts:[{t:'Yes, registered',n:'s2_q2'},{t:'No',n:'v_not_reg',w:1},{t:'Not sure',n:'v_not_reg',w:1}]},
+  {id:'s2_q2',label:'Scenario 2 — RUBS',q:'What are you registered under?',note:'Registration type must match actual billing method. Being registered under submetering while billing RUBS is a compliance mismatch.',opts:[{t:'RUBS',n:'s2_q3'},{t:'Both RUBS and submetering',n:'s2_q3'},{t:'Submetering only',n:'v_wrong_reg',w:1},{t:'Unknown',n:'v_wrong_reg',w:1}]},
+  {id:'s2_q3',label:'Scenario 2 — RUBS',q:'Does your lease reflect the correct RUBS billing method? Are you billing any utility admin fees?',note:'The lease must explicitly reference the RUBS allocation method. Any admin or service fees charged on top of utility costs must also be disclosed — undisclosed fees are unenforceable.',opts:[{t:'Yes — lease reflects RUBS and all fees are disclosed',n:'s2_q4'},{t:'Lease reflects RUBS but admin fees not disclosed',n:'v_undisclosed',w:1},{t:'No — lease does not reference RUBS',n:'v_no_lease',w:1},{t:'Partially / unsure',n:'v_no_lease',w:1}]},
+  {id:'s2_q4',label:'Scenario 2 — RUBS',q:'Are the correct PUC addendums and disclosure rules included in the lease?',note:'Texas PUC requires specific written disclosures before billing begins — methodology, formula, late fee cap (max 5%), and tenant dispute rights. Missing addendums mean the entire billing program is non-compliant.',opts:[{t:'Yes — all required PUC addendums included',n:'s2_q5'},{t:'No — missing or outdated',n:'v_no_addendum',w:1},{t:'Unknown',n:'v_no_addendum',w:1}]},
+  {id:'s2_q5',label:'Scenario 2 — RUBS',q:'Are common areas accounted for and excluded from the billing formula?',note:'Texas PUC prohibits billing tenants for shared utility consumption — pools, hallways, laundry, parking. At minimum 5% must be deducted for common areas before allocating. If common areas are not excluded your formula is non-compliant.',opts:[{t:'Yes — common areas excluded from formula',n:'s2_q6'},{t:'Common areas included in tenant billing',n:'v_common',w:1},{t:'Not sure how common areas affect the formula',n:'v_common',w:1}]},
+  {id:'s2_q6',label:'Scenario 2 — RUBS',q:'What RUBS approved method are you using?',note:'The method must match what is disclosed in the lease and registered with the PUC. Switching methods without updating disclosures is itself a violation.',opts:[{t:'Square footage',n:'s2_q7'},{t:'Occupancy count',n:'s2_q7'},{t:'Combination of both',n:'s2_q7'}]},
+  {id:'s2_q7',label:'Scenario 2 — RUBS',q:'What percentage of utility costs are you billing back and collecting?',note:'LoneStar Billing targets 80–95% recovery. Below 80% typically indicates formula errors or common area issues. Above 95% may indicate common areas are incorrectly included.',opts:[{t:'0–40%',n:'s2_renewal'},{t:'40–70%',n:'s2_renewal'},{t:'70–95%',n:'s2_renewal'},{t:'95%+',n:'s2_renewal'}]},
+  {id:'s2_renewal',label:'Scenario 2 — RUBS',q:'When do your leases renew?',note:'Renewal timing sets the implementation timeline for any billing program updates or corrections.',opts:[{t:'Month-to-month',n:'tr_rubs'},{t:'Within 6 months',n:'tr_rubs'},{t:'6–12 months',n:'tr_rubs'},{t:'12+ months / staggered',n:'tr_rubs'}]},
+];
+const P2_SUB = [
+  {id:'s3_q1',label:'Scenario 3 — Submeter',q:'Are you registered with the Texas PUC?',note:'All Texas properties billing tenants for utilities must be PUC-registered — including submetered properties.',opts:[{t:'Yes, registered',n:'s3_q2'},{t:'No',n:'v_not_reg',w:1},{t:'Not sure',n:'v_not_reg',w:1}]},
+  {id:'s3_q2',label:'Scenario 3 — Submeter',q:'What are you registered under?',note:'Must be registered under submetering if billing by usage. Registered as RUBS only while using meters is a compliance mismatch.',opts:[{t:'Submetering',n:'s3_q3'},{t:'Both submetering and RUBS',n:'s3_q3'},{t:'RUBS only',n:'v_wrong_reg',w:1},{t:'Unknown',n:'v_wrong_reg',w:1}]},
+  {id:'s3_q3',label:'Scenario 3 — Submeter',q:'Does your lease reflect that billing is based on actual usage? What utility fees does it disclose?',note:'The lease must specify tenants are billed based on individual meter readings and disclose every fee — base charges, admin fees, service fees, late fees. Undisclosed charges are unenforceable.',opts:[{t:'Yes — usage-based billing and all fees disclosed',n:'s3_q4'},{t:'Lease reflects usage billing but not all fees disclosed',n:'v_undisclosed',w:1},{t:'No — lease does not reflect usage-based billing',n:'v_no_lease',w:1},{t:'Partially / unsure',n:'v_no_lease',w:1}]},
+  {id:'s3_q4',label:'Scenario 3 — Submeter',q:'Are the correct PUC addendums for submetering included in the lease?',note:'Submetering has different addendum requirements than RUBS — must include meter type, reading schedule, dispute process, and tenant rights. Using the RUBS addendum version for a submetered property is still non-compliant.',opts:[{t:'Yes — submetering-specific addendums included',n:'s3_q5'},{t:'No — missing or wrong addendum version used',n:'v_no_addendum',w:1},{t:'Unknown',n:'v_no_addendum',w:1}]},
+  {id:'s3_q5',label:'Scenario 3 — Submeter',q:'How does the property handle common areas — are they separately metered?',note:'For submetered properties, common area utility costs should sit on the master bill only and not be allocated to individual tenants.',opts:[{t:'Common areas are separately metered — not in tenant billing',n:'s3_q6'},{t:'Common areas are mixed into tenant billing',n:'v_common',w:1},{t:'Not separately metered — unsure of impact',n:'v_common',w:1}]},
+  {id:'s3_q6',label:'Scenario 3 — Submeter',q:'Do leases and disclosures reflect admin charges that can be billed back?',note:'Submetered properties can charge an admin fee on top of actual usage — but only if disclosed in the lease and capped at 9% of the utility charge. Many properties leave this revenue uncaptured.',opts:[{t:'Yes — all billable admin fees are disclosed',n:'s3_q7'},{t:'No — not capturing admin fees in disclosures',n:'s3_q7'}]},
+  {id:'s3_q7',label:'Scenario 3 — Submeter',q:'Who is the provider of water?',note:'Provider determines the rate structure, billing cycle, and dispute process. MUD billing can differ significantly from city billing and affects how charges are passed through to tenants.',opts:[{t:'City',n:'s3_q8'},{t:'Municipal utility district (MUD)',n:'s3_q8'},{t:'Private utility company',n:'s3_q8'}]},
+  {id:'s3_q8',label:'Scenario 3 — Submeter',q:'What method does the city use to bill the property?',note:'The city\'s billing method must be matched in how you bill tenants. Tiered rates in particular can create violations if tenants are billed at a different rate tier than what the property actually paid.',opts:[{t:'Flat rate',n:'s3_q9'},{t:'Tiered usage',n:'s3_q9'},{t:'Demand-based',n:'s3_q9'}]},
+  {id:'s3_q9',label:'Scenario 3 — Submeter',q:'What method do you use to bill tenants?',note:'Tenants must be billed at the same rate the property is charged. You cannot mark up utility costs. The billing method must match what is disclosed in the lease and registered with the PUC.',opts:[{t:'Same method as the city',n:'s3_q10'},{t:'Direct pass-through of meter reading',n:'s3_q10'},{t:'Flat rate per unit regardless of city method',n:'v_markup',w:1}]},
+  {id:'s3_q10',label:'Scenario 3 — Submeter',q:'What percentage of utility costs are you billing back and collecting?',note:'For submetered properties, recovery should be close to 100% of billed usage. Low recovery typically indicates collection issues, billing errors, or meter reading problems.',opts:[{t:'0–40%',n:'s3_renewal'},{t:'40–70%',n:'s3_renewal'},{t:'70–95%',n:'s3_renewal'},{t:'95%+',n:'s3_renewal'}]},
+  {id:'s3_renewal',label:'Scenario 3 — Submeter',q:'When do your leases renew?',note:'Renewal timing sets the implementation timeline for any billing program updates or corrections.',opts:[{t:'Month-to-month',n:'tr_sub'},{t:'Within 6 months',n:'tr_sub'},{t:'6–12 months',n:'tr_sub'},{t:'12+ months / staggered',n:'tr_sub'}]},
+];
+
+const P2_V = {
+  v_not_reg:   {title:'Violation: Not Registered with the Texas PUC',rule:'Texas Water Code §13.505 | 16 TAC §24.283',body:'Billing tenants for utilities without PUC registration is illegal in Texas. All incorrectly billed amounts must be refunded going back up to 4 years — including to tenants who have moved out.',exposure:'On a 200-unit property billing $60/unit/month for 3 years: up to $432,000 in mandatory refunds.',fix:'LoneStar Billing handles PUC registration for every property as part of onboarding — before the first bill goes out.'},
+  v_wrong_reg: {title:'Violation: Registration Type Does Not Match Billing Method',rule:'16 TAC §24.283',body:'Billing method must exactly match PUC registration type. Billing as RUBS while registered under submetering — or vice versa — invalidates all billing done under the wrong type and makes all amounts billed refundable.',exposure:'All billing done under the mismatched registration type is subject to mandatory refund.',fix:'LoneStar Billing audits your current registration and corrects it before the first bill.'},
+  v_undisclosed:{title:'Violation: Fees Not Disclosed in Lease',rule:'Texas Water Code §13.505 | 16 TAC §24.283',body:'Any fee charged on top of actual utility costs must be explicitly disclosed in the lease before billing begins. Undisclosed admin fees, service charges, or convenience fees are unenforceable — all amounts collected without disclosure are subject to refund.',exposure:'Every undisclosed fee collected from every tenant is refundable going back up to 4 years.',fix:'LoneStar Billing reviews all fee disclosures during onboarding and prepares compliant lease addendums covering every billable charge.'},
+  v_no_lease:  {title:'Violation: Lease Does Not Disclose Utility Billing Method',rule:'Texas Water Code §13.505 | 16 TAC §24.283',body:'Texas PUC requires the billing method to be explicitly disclosed in the lease before billing begins. Billing without proper lease disclosure is unenforceable — tenants can demand full refunds for all amounts billed without this disclosure.',exposure:'All utility amounts billed without lease disclosure are refundable. ConService and Zego class actions are largely driven by this exact violation.',fix:'LoneStar Billing prepares PUC-compliant lease addendums and disclosure templates for every property type.'},
+  v_no_addendum:{title:'Violation: Required PUC Addendums Missing from Lease',rule:'16 TAC §24.283',body:'Texas PUC requires specific written addendums before any utility billing program begins. Required elements include: billing methodology, formula, late fee cap (max 5%), and tenant dispute rights. Missing addendums invalidate the entire billing program.',exposure:'All billed amounts are refundable when proper addendums were not in place at the time of billing.',fix:'LoneStar Billing provides PUC-compliant addendum templates for every property type and ensures they are executed at lease signing or renewal.'},
+  v_common:    {title:'Violation: Common Area Utilities Improperly Billed to Tenants',rule:'16 TAC §24.281(e) | §24.283',body:'Texas PUC prohibits billing individual tenants for shared utility consumption. Common areas include: hallway lighting, pool equipment, laundry rooms, parking lot lights, leasing office. At minimum 5% must be deducted before allocating. Improper inclusion is one of the largest refund triggers in Texas.',exposure:'All overbilled amounts attributable to common area inclusion are refundable going back up to 4 years.',fix:'LoneStar Billing audits your current formula to identify common area exposure and corrects the allocation methodology before the next billing cycle.'},
+  v_markup:    {title:'Violation: Billing Tenants at a Higher Rate Than the Property Pays',rule:'Texas Water Code §13.505 | 16 TAC §24.281',body:'Texas PUC prohibits marking up utility costs. Tenants must be billed at the same rate the property is charged. Flat rate billing that does not reflect actual city charges is a common violation when the city uses tiered pricing.',exposure:'Any markup above the city rate is subject to full refund for all overbilled amounts.',fix:'LoneStar Billing sets up pass-through billing that exactly mirrors what the city charges — ensuring tenants pay the correct rate every cycle.'},
+};
+
+/* ═══════════════ PHASE 3 — STATEMENT CHECKER ═══════════════ */
+const P3_RUBS = [
+  {id:'sc_r1',label:'Statement Check',ref:'§24.283(f)',q:'Does the bill clearly state that utility service is allocated (RUBS) — not submetered?',note:'The bill must explicitly identify the billing method. Without this tenants have no way of knowing how their charge was calculated or what PUC rights apply to their specific billing type.',opts:[{t:'Yes — clearly stated on the bill',n:'sc_r2'},{t:'No — not stated or unclear',n:'scv_type',w:1}]},
+  {id:'sc_r2',label:'Statement Check',ref:'§24.283(f)(5)',q:'Does the bill include the name of the retail public utility and state the bill is NOT from that utility?',note:'Tenants must be able to identify the actual utility provider (city/MUD) and clearly understand this bill is from the landlord or billing company — not the utility itself. This is one of the top causes of PUC complaints.',opts:[{t:'Yes — utility name and disclaimer present',n:'sc_r3'},{t:'No — missing',n:'scv_utility',w:1}]},
+  {id:'sc_r3',label:'Statement Check',ref:'§24.283(f)(6)',q:'Does the bill include the tenant\'s name and address?',note:'Every bill must be individually addressed to the specific tenant. A generic bill without the tenant\'s name fails the basic identification requirement under PUC rules.',opts:[{t:'Yes',n:'sc_r4'},{t:'No',n:'scv_tenant_id',w:1}]},
+  {id:'sc_r4',label:'Statement Check',ref:'§24.283(f)(7)',q:'Does the bill include the name of the firm rendering the bill plus a named dispute contact with address and phone number?',note:'Two distinct pieces of information are required: (1) the name of the billing company rendering the bill, and (2) the name or title, address, and phone number of the specific person or firm to contact for billing disputes.',opts:[{t:'Yes — billing firm named and dispute contact listed',n:'sc_r5'},{t:'Billing firm listed but no named dispute contact',n:'scv_dispute',w:1},{t:'No — missing both',n:'scv_dispute',w:1}]},
+  {id:'sc_r5',label:'Statement Check',ref:'§24.283(f)(8)',q:'Does the bill include the name, address, and phone number of the party to whom payment is to be made?',note:'This must be explicitly listed — it may be different from the billing firm or the dispute contact. Tenants must know exactly who to pay and how to reach them.',opts:[{t:'Yes — payment party clearly listed',n:'sc_r6'},{t:'No — missing',n:'scv_payment',w:1}]},
+  {id:'sc_r6',label:'Statement Check',ref:'§24.283(f)(1)(2)(3)(4)',q:'Does the bill break out all four required dollar amounts as separate line items?',note:'Texas PUC requires four distinct line items: (1) total due for allocated water, (2) total due for allocated wastewater, (3) total due for dwelling unit base charge or customer service charge (if applicable), (4) total due for water/wastewater usage (if applicable). These cannot be combined.',opts:[{t:'Yes — all required amounts shown as separate line items',n:'sc_r7'},{t:'Water and wastewater combined into one charge',n:'scv_line_items',w:1},{t:'Only a single total amount shown',n:'scv_line_items',w:1}]},
+  {id:'sc_r7',label:'Statement Check',ref:'§24.283(f)',q:'Does the bill show the total master meter amount the property was billed by the utility?',note:'Tenants have the right to see what the property was actually charged before their share was calculated. Without this starting number, the allocation is completely unverifiable.',opts:[{t:'Yes — master meter total shown',n:'sc_r8'},{t:'No — only the tenant\'s share shown',n:'scv_master',w:1}]},
+  {id:'sc_r8',label:'Statement Check',ref:'§24.281(e) | §24.283',q:'Does the bill show the common area deduction (minimum 5%) applied before the tenant\'s allocation?',note:'The minimum 5% common area deduction must be shown on every bill so tenants can verify it was applied. If this deduction is not visible, tenants have no way to confirm the calculation started from the correct base amount.',opts:[{t:'Yes — common area deduction clearly shown',n:'sc_r9'},{t:'No — deduction not shown',n:'scv_common_deduct',w:1}]},
+  {id:'sc_r9',label:'Statement Check',ref:'§24.283 | Texas Water Code §13.505',q:'Does the bill include a clear written description of the allocation formula and the tenant\'s individual ratio?',note:'Texas law requires a clear written description of the calculation method — including whether it is square footage, occupancy, or a combination — and the tenant\'s specific ratio so they can independently verify the math.',opts:[{t:'Yes — formula, method, and tenant ratio all shown',n:'sc_r10'},{t:'Formula shown but tenant ratio missing',n:'scv_formula',w:1},{t:'No — only the dollar amount shown',n:'scv_formula',w:1}]},
+  {id:'sc_r10',label:'Statement Check',ref:'§24.283(e)',q:'If the bill is a multi-item bill (rent + utilities combined), are utility charges shown as separate and distinct from all other charges?',note:'When utility charges appear alongside rent or other charges, they must be clearly separated and identifiable as distinct line items. Utility amounts cannot be buried in a combined total.',opts:[{t:'Yes — utility charges clearly separated from other charges',n:'sc_r11'},{t:'Not a multi-item bill — utilities only',n:'sc_r11'},{t:'No — utility charges are bundled with other fees',n:'scv_multi',w:1}]},
+  {id:'sc_r11',label:'Statement Check',ref:'§24.283(h)',q:'Does the bill show a due date at least 16 days after the date it was mailed or hand delivered?',note:'Texas PUC requires a minimum 16-day payment window from the date of mailing. PUC rules override lease terms — a shorter due date written into the lease does not make it compliant. The owner must record the mailing date.',opts:[{t:'Yes — due date shown, 16+ days from mailing',n:'sc_r12'},{t:'Due date shown but less than 16 days from mailing',n:'scv_due_date',w:1},{t:'No due date shown on the bill',n:'scv_due_date',w:1}]},
+  {id:'sc_r12',label:'Statement Check',ref:'§24.283(i)',q:'If the meter could not be read (tampered with, broken, or inaccessible) — is the bill distinctly marked as an estimate?',note:'Estimated bills are only permitted when a meter cannot be read. When an estimate is issued, the subsequent bill must reflect an adjustment for actual charges.',opts:[{t:'N/A — meter was read normally this cycle',n:'sc_r13'},{t:'Yes — bill is marked as an estimate',n:'sc_r13'},{t:'Meter could not be read but bill is not marked as an estimate',n:'scv_estimate',w:1}]},
+  {id:'sc_r13',label:'Statement Check',ref:'§24.283(m)',q:'If a late fee is charged — does it exceed 5% of the utility bill? And was it agreed to in a written lease that states the specific percentage?',note:'Texas PUC caps late fees at a one-time 5% penalty. The late fee is only enforceable if the written lease specifically states the percentage. The bill must show the amount due if the late penalty is incurred.',opts:[{t:'No late fee charged this cycle',n:'sc_r_complete'},{t:'Late fee charged — 5% or less, and agreed to in lease with percentage stated',n:'sc_r_complete'},{t:'Late fee exceeds 5%',n:'scv_late_fee',w:1},{t:'Late fee charged but lease does not specify the percentage',n:'scv_late_fee_lease',w:1}]},
+];
+
+const P3_SUB = [
+  {id:'sc_s1',label:'Statement Check',ref:'§24.283(f)',q:'Does the bill clearly state that utility service is submetered?',note:'The bill must explicitly identify it as a submetered bill. Tenants must know they are being billed based on actual individual meter readings — not an allocated formula.',opts:[{t:'Yes — clearly stated as submetered',n:'sc_s2'},{t:'No — not stated or unclear',n:'scv_type',w:1}]},
+  {id:'sc_s2',label:'Statement Check',ref:'§24.283(f)(5)',q:'Does the bill include the name of the retail public utility and state the bill is NOT from that utility?',note:'Tenants must clearly understand this bill comes from the landlord or billing company — not from the city or MUD. This is one of the most frequent sources of PUC complaints across Texas.',opts:[{t:'Yes — utility name and disclaimer present',n:'sc_s3'},{t:'No — missing',n:'scv_utility',w:1}]},
+  {id:'sc_s3',label:'Statement Check',ref:'§24.283(f)(6)',q:'Does the bill include the tenant\'s name and address?',note:'Every bill must be individually addressed to the specific tenant.',opts:[{t:'Yes',n:'sc_s4'},{t:'No',n:'scv_tenant_id',w:1}]},
+  {id:'sc_s4',label:'Statement Check',ref:'§24.283(f)(7)',q:'Does the bill include the name of the firm rendering the bill plus a named dispute contact with address and phone number?',note:'Required: (1) the billing firm name, and (2) a named or titled contact for disputes with address and phone. The owner must investigate written disputes and respond in writing within 30 days.',opts:[{t:'Yes — billing firm named and dispute contact listed',n:'sc_s5'},{t:'Billing firm listed but no named dispute contact',n:'scv_dispute',w:1},{t:'No — missing both',n:'scv_dispute',w:1}]},
+  {id:'sc_s5',label:'Statement Check',ref:'§24.283(f)(8)',q:'Does the bill include the name, address, and phone number of the party to whom payment is made?',note:'Must be explicitly listed — may differ from the billing firm or dispute contact.',opts:[{t:'Yes — payment party clearly listed',n:'sc_s6'},{t:'No — missing',n:'scv_payment',w:1}]},
+  {id:'sc_s6',label:'Statement Check',ref:'§24.283(f)(1)(2)(3)(4)',q:'Does the bill break out all four required dollar amounts as separate line items?',note:'Texas PUC requires four distinct line items: (1) total due for submetered water, (2) total due for submetered wastewater, (3) dwelling unit base charge or customer service charge (if applicable), (4) water/wastewater usage charge (if applicable). These cannot be combined.',opts:[{t:'Yes — all required amounts shown as separate line items',n:'sc_s7'},{t:'Water and wastewater combined into one charge',n:'scv_line_items',w:1},{t:'Only a single total shown',n:'scv_line_items',w:1}]},
+  {id:'sc_s7',label:'Statement Check',ref:'§24.283(g)(1)',q:'Does the bill show the total number of gallons, liters, or cubic feet submetered?',note:'Total usage in units must appear on every submetered bill. If the utility bills in CCF and the submeter reads in gallons, a conversion chart must also be provided so tenants can cross-reference the two.',opts:[{t:'Yes — total usage shown in units',n:'sc_s8'},{t:'Yes — total usage shown, plus conversion chart for different units',n:'sc_s8'},{t:'No — only dollar amount shown, no units',n:'scv_usage',w:1}]},
+  {id:'sc_s8',label:'Statement Check',ref:'§24.283(g)(2)',q:'Does the bill show the cost per gallon, liter, or cubic foot for each service?',note:'The rate per unit must appear on every submetered bill for both water and wastewater. Tenants must be able to multiply usage × rate to verify their own bill. The rate must match what the property was actually charged by the utility — no markup is permitted.',opts:[{t:'Yes — cost per unit shown for both water and wastewater',n:'sc_s9'},{t:'No — rate per unit not shown',n:'scv_rate',w:1}]},
+  {id:'sc_s9',label:'Statement Check',ref:'§24.283(g)',q:'Does the bill show the submeter readings — beginning and ending dates and readings for this billing period?',note:'Submetered bills must show the actual meter readings at the start and end of the billing period with the dates of each reading. This is fundamental to submetered billing — without individual readings, usage cannot be independently verified.',opts:[{t:'Yes — start and end readings with dates shown',n:'sc_s10'},{t:'No — only total usage shown, no individual readings or dates',n:'scv_readings',w:1}]},
+  {id:'sc_s10',label:'Statement Check',ref:'§24.283(e)',q:'If the bill is a multi-item bill (rent + utilities combined), are utility charges shown as separate and distinct from all other charges?',note:'When utility charges appear alongside rent or other charges, they must be clearly separated. Utility amounts cannot be buried in a combined total.',opts:[{t:'Yes — utility charges clearly separated from other charges',n:'sc_s11'},{t:'Not a multi-item bill — utilities only',n:'sc_s11'},{t:'No — utility charges are bundled with other fees',n:'scv_multi',w:1}]},
+  {id:'sc_s11',label:'Statement Check',ref:'§24.283',q:'Is a service or admin fee charged on top of actual utility usage? If so, does it exceed 9% of the tenant\'s total water and sewer charge?',note:'Texas uniquely caps submetering admin/service fees at 9% of the tenant\'s total water and sewer charge. This cap applies regardless of what the lease says. Any fee above 9% is a violation. Additionally, no fees billed to the owner by the utility for deposits, disconnect, reconnect, or late payment may be passed through to tenants.',opts:[{t:'No service fee charged',n:'sc_s12'},{t:'Yes — service fee is 9% or less (compliant)',n:'sc_s12'},{t:'Yes — service fee exceeds 9%',n:'scv_fee_cap',w:1},{t:'Passing through utility disconnect/reconnect or deposit fees to tenants',n:'scv_prohibited',w:1}]},
+  {id:'sc_s12',label:'Statement Check',ref:'§24.283(h)',q:'Does the bill show a due date at least 16 days after the date it was mailed or hand delivered?',note:'Texas PUC requires a minimum 16-day payment window. The owner must record the mailing date. PUC rules override lease terms — a shorter due date in the lease does not make it compliant.',opts:[{t:'Yes — due date shown, 16+ days from mailing',n:'sc_s13'},{t:'Due date shown but less than 16 days from mailing',n:'scv_due_date',w:1},{t:'No due date shown',n:'scv_due_date',w:1}]},
+  {id:'sc_s13',label:'Statement Check',ref:'§24.283(i)',q:'If the submeter could not be read — is the bill distinctly marked as an estimate?',note:'Submeters must be read within 3 days of the scheduled master meter reading date. If a submeter cannot be read, an estimated bill may be rendered — but it must be marked as an estimate and the next bill must reflect an adjustment for actual charges.',opts:[{t:'N/A — submeter was read normally this cycle',n:'sc_s14'},{t:'Yes — bill is marked as an estimate',n:'sc_s14'},{t:'Submeter was not read but bill is not marked as an estimate',n:'scv_estimate',w:1}]},
+  {id:'sc_s14',label:'Statement Check',ref:'§24.283(m)',q:'If a late fee is charged — does it exceed 5% of the utility bill? And is it agreed to in a written lease that states the specific percentage?',note:'Texas PUC caps late fees at a one-time 5% penalty on the utility charge. Only enforceable if the written lease specifically states the percentage amount. The bill must show the amount due if the late penalty is incurred.',opts:[{t:'No late fee charged this cycle',n:'sc_s_complete'},{t:'Late fee charged — 5% or less, agreed to in lease with percentage stated',n:'sc_s_complete'},{t:'Late fee exceeds 5%',n:'scv_late_fee',w:1},{t:'Late fee charged but lease does not specify the percentage',n:'scv_late_fee_lease',w:1}]},
+];
+
+const P3_V = {
+  scv_type:          {title:'Violation: Billing Type Not Disclosed on Statement',rule:'16 TAC §24.283(f)',body:'The bill must clearly state whether service is allocated (RUBS) or submetered. Without this disclosure, tenants cannot determine what rights apply or how to verify their charges.',exposure:'Any bill that does not disclose billing type is non-compliant and amounts are subject to refund.',fix:'LoneStar Billing includes billing type disclosure on every statement by default.'},
+  scv_utility:       {title:'Violation: Retail Public Utility Name and Disclaimer Missing',rule:'16 TAC §24.283(f)(5)',body:'The bill must name the city or utility providing the service and explicitly state the bill is NOT from that utility. Creating the impression tenants are being billed by the city is a leading cause of PUC complaints.',exposure:'Failure to include this disclaimer exposes the billing program to PUC investigation and tenant refund claims.',fix:'LoneStar Billing includes the utility name and required disclaimer on every statement.'},
+  scv_tenant_id:     {title:'Violation: Tenant Name and Address Not on Bill',rule:'16 TAC §24.283(f)(6)',body:'Every bill must be individually addressed to the specific tenant. A generic bill without the tenant\'s name fails the basic identification requirement under PUC rules.',exposure:'Bills without tenant identification are non-compliant and unenforceable.',fix:'LoneStar Billing generates individually addressed statements for every tenant.'},
+  scv_dispute:       {title:'Violation: Dispute Contact Not Properly Identified on Bill',rule:'16 TAC §24.283(f)(7)',body:'Every bill must identify: (1) the name of the firm rendering the bill, and (2) a named or titled person or firm to contact for disputes, with their address and phone number. A general property address is not sufficient. The owner must investigate and respond in writing within 30 days of receiving a written dispute.',exposure:'Without a proper dispute contact, tenants\' PUC dispute rights are effectively blocked — a standalone violation.',fix:'LoneStar Billing includes a named local dispute contact on every statement.'},
+  scv_payment:       {title:'Violation: Payment Party Not Identified on Bill',rule:'16 TAC §24.283(f)(8)',body:'The name, address, and phone number of the party to whom payment is made must appear on every bill. This may differ from the billing company or dispute contact and must be separately listed.',exposure:'Missing payment information is a billing format violation under §24.283.',fix:'LoneStar Billing includes complete payment party information on every statement.'},
+  scv_line_items:    {title:'Violation: Required Charges Not Shown as Separate Line Items',rule:'16 TAC §24.283(f)(1)(2)(3)(4)',body:'Texas PUC requires four separate line items: (1) allocated/submetered water, (2) allocated/submetered wastewater, (3) dwelling unit base/customer service charge, (4) water/wastewater usage. Combining water and wastewater or showing only a single total is a specific billing format violation confirmed by the Texas Supreme Court in Simien v. Mosaic.',exposure:'Bundled charges are a violation of §24.283 and §24.125 — and a core basis of class action claims against ConService and Zego in Texas.',fix:'LoneStar Billing always shows all required charges as separate line items on every statement.'},
+  scv_master:        {title:'Violation: Master Meter Total Not Disclosed',rule:'16 TAC §24.283(f)',body:'Tenants have the right to verify their allocated share is accurate — which requires knowing the total master meter amount the property was charged. Without this, the allocation is completely unverifiable and the bill is non-compliant.',exposure:'Bills that do not disclose the master meter total are unverifiable by tenants and non-compliant.',fix:'LoneStar Billing shows the master meter total on every RUBS statement.'},
+  scv_common_deduct: {title:'Violation: Common Area Deduction Not Shown on Bill',rule:'16 TAC §24.281(e) | §24.283',body:'The minimum 5% common area deduction must be visible on the bill so tenants can verify it was applied before their share was calculated. If not shown, tenants are likely being overbilled — and there is no way for them to detect it.',exposure:'Overbilling due to missing common area deduction is refundable for all affected billing periods.',fix:'LoneStar Billing shows the common area deduction on every RUBS statement.'},
+  scv_formula:       {title:'Violation: Allocation Formula and Tenant Ratio Not on Bill',rule:'16 TAC §24.283 | Texas Water Code §13.505',body:'Texas law requires a clear written description of the allocation method — square footage, occupancy, or combination — and the tenant\'s specific ratio on every bill. Without it, tenants cannot verify their charge and the billing is legally unenforceable.',exposure:'Bills without the allocation formula and ratio are unenforceable. All billed amounts may be refundable.',fix:'LoneStar Billing includes the full formula description and tenant ratio on every statement.'},
+  scv_multi:         {title:'Violation: Utility Charges Not Separated from Other Charges on Multi-Item Bill',rule:'16 TAC §24.283(e)',body:'When utility charges appear on a bill alongside rent or other charges, they must be separate and distinct — clearly identifiable as utility charges. Utility amounts cannot be buried in a combined total or presented in a way that makes them indistinguishable from other fees.',exposure:'Bundled utility and non-utility charges on multi-item bills is a specific §24.283(e) violation.',fix:'LoneStar Billing formats all multi-item bills so utility charges are clearly separated from rent and other charges.'},
+  scv_due_date:      {title:'Violation: Due Date Less Than 16 Days from Mailing',rule:'16 TAC §24.283(h)',body:'Texas PUC requires a minimum 16-day payment window from the date the bill is mailed or hand delivered. PUC rules override lease terms — a shorter due date in the lease does not make it compliant. The owner must record the date of mailing.',exposure:'Bills with due dates shorter than 16 days from mailing are non-compliant and any late fees charged on this basis are unenforceable.',fix:'LoneStar Billing enforces the 16-day minimum on every bill and records mailing dates automatically.'},
+  scv_estimate:      {title:'Violation: Estimated Bill Not Marked as an Estimate',rule:'16 TAC §24.283(i)',body:'An estimated bill is only permitted when a meter cannot be read due to tampering, malfunction, or inaccessibility. When an estimate is issued it must be distinctly marked as an estimate on the face of the bill. The following bill must then reflect an adjustment for actual charges.',exposure:'Unmarked estimated bills are non-compliant and may not be enforceable.',fix:'LoneStar Billing marks all estimated bills clearly and ensures the following bill includes the required adjustment.'},
+  scv_late_fee:      {title:'Violation: Late Fee Exceeds 5% Cap',rule:'16 TAC §24.283(m)',body:'Texas PUC caps late fees at a one-time 5% penalty on the utility charge. Any fee above 5% is a violation — and all excess amounts collected are subject to refund. This is one of the most frequently violated rules in Texas utility billing and a core basis of tenant complaints.',exposure:'All late fee amounts above 5% are refundable for every tenant for every billing period in which they were charged.',fix:'LoneStar Billing enforces the 5% cap automatically — no manual monitoring required.'},
+  scv_late_fee_lease:{title:'Violation: Late Fee Not Agreed to in Lease with Specific Percentage',rule:'16 TAC §24.283(m)',body:'A late fee is only enforceable if the written lease specifically states the percentage amount of the penalty. A lease that allows a late fee but does not state the specific percentage does not satisfy the PUC requirement — the late fee cannot be charged.',exposure:'Late fees collected without a lease-stated percentage are unenforceable and refundable.',fix:'LoneStar Billing reviews lease late fee language during onboarding and flags any leases where the percentage is not specifically stated.'},
+  scv_usage:         {title:'Violation: Total Usage in Units Not Shown on Bill',rule:'16 TAC §24.283(g)(1)',body:'Every submetered bill must show the total number of gallons, liters, or cubic feet measured. If the utility bills in CCF and the submeter reads in gallons, a conversion chart must also be provided. Showing only a dollar amount without units is a specific violation.',exposure:'Bills without usage units are non-compliant and amounts may not be enforceable.',fix:'LoneStar Billing shows total usage in units and includes conversion charts where applicable.'},
+  scv_rate:          {title:'Violation: Cost Per Unit Not Shown on Bill',rule:'16 TAC §24.283(g)(2)',body:'The cost per gallon, liter, or cubic foot for each service (water and wastewater separately) must appear on every submetered bill. Tenants must be able to multiply usage × rate to verify their bill. The rate must match what the property was actually charged — no markup is permitted.',exposure:'Bills without the per-unit rate are non-compliant and the charge may not be enforceable.',fix:'LoneStar Billing shows the per-unit rate on every statement and verifies it matches the utility\'s actual charge.'},
+  scv_readings:      {title:'Violation: Submeter Readings Not Shown on Bill',rule:'16 TAC §24.283(g)',body:'Submetered bills must show the actual meter readings — with dates — at the start and end of the billing period. This is fundamental to submetered billing: without individual readings, tenants have no way to verify their usage and the bill is unverifiable.',exposure:'Bills without submeter readings are non-compliant. All amounts on an unverifiable bill may be refundable.',fix:'LoneStar Billing includes start and end readings with dates on every submetered statement.'},
+  scv_fee_cap:       {title:'Violation: Service Charge Exceeds 9% Cap',rule:'16 TAC §24.283 | Texas PUC Tenant Guide',body:'Texas uniquely caps submetering admin and service fees at 9% of the tenant\'s total water and sewer charge. Any fee above this cap is a violation and the excess is subject to refund. Additionally, no fees billed to the owner for deposits, disconnect, reconnect, or late payment may be passed through to tenants under any circumstances.',exposure:'All service charge amounts above 9% are refundable for every billing period in which they were collected.',fix:'LoneStar Billing enforces the 9% cap automatically and ensures no prohibited fees are passed through to tenants.'},
+  scv_prohibited:    {title:'Violation: Prohibited Fees Being Passed Through to Tenants',rule:'Texas Water Code §13.505 | 16 TAC §24.281',body:'Texas law explicitly prohibits passing through fees billed to the owner by the utility for deposits, disconnection, reconnection, late payment, or any similar charge. These are owner costs and cannot be included in tenant utility bills under any circumstances.',exposure:'All prohibited fee amounts collected from tenants are refundable — these charges have no basis under PUC rules.',fix:'LoneStar Billing reviews all fee structures during onboarding and removes any prohibited pass-through charges from tenant billing.'},
+};
+
+function getStep(id) {
+  if(P1[id]) return {src:'p1',...P1[id]};
+  const rubs2 = P2_RUBS.find(s=>s.id===id); if(rubs2) return {src:'p2',...rubs2};
+  const sub2  = P2_SUB.find(s=>s.id===id);  if(sub2)  return {src:'p2',...sub2};
+  if(P2_V[id]) return {src:'p2v',outcome:'violation',...P2_V[id]};
+  if(id==='tr_rubs') return {src:'tr',outcome:'transition',type:'rubs'};
+  if(id==='tr_sub')  return {src:'tr',outcome:'transition',type:'sub'};
+  const rubs3 = P3_RUBS.find(s=>s.id===id); if(rubs3) return {src:'p3',...rubs3};
+  const sub3  = P3_SUB.find(s=>s.id===id);  if(sub3)  return {src:'p3',...sub3};
+  if(P3_V[id]) return {src:'p3v',outcome:'violation',...P3_V[id]};
+  if(id==='sc_r_complete') return {src:'complete',type:'rubs'};
+  if(id==='sc_s_complete') return {src:'complete',type:'sub'};
+  return null;
+}
+
+function pct(step) {
+  if(step.src==='p1') return 20;
+  if(step.src==='p2'){const all=billingType==='sub'?P2_SUB:P2_RUBS;const i=all.findIndex(s=>s.id===current);return Math.round(((i+1)/all.length)*100);}
+  if(step.src==='p3'){const all=billingType==='sub'?P3_SUB:P3_RUBS;const i=all.findIndex(s=>s.id===current);return Math.round(((i+1)/all.length)*100);}
+  return 100;
+}
+
+function render() {
+  const step = getStep(current);
+  const el = document.getElementById('main');
+  if(!step){el.innerHTML='<p style="color:#888">Unknown step.</p>';return;}
+  const back = history.length>0 ? '<button class="back-btn" onclick="goBack()">← Back</button>' : '';
+
+  if(step.outcome==='recommend'){
+    setPhase(1);updateProgress('Complete',100);
+    el.innerHTML=`${back}<div class="recommend"><div class="r-eyebrow">Recommendation</div><div class="r-title">${step.title}</div><div class="r-body">${step.body}</div></div><button class="restart-btn" onclick="restart()">Start a new assessment</button>`;return;}
+
+  if(step.outcome==='transition'){
+    billingType=step.type;setPhase(3);updateProgress('Statement review',5);
+    el.innerHTML=`${back}<div class="transition-card"><div class="tc-eyebrow">Phase 2 complete — moving to statement review</div><div class="tc-title">Compliance check passed</div><div class="tc-body">The property's PUC registration, lease disclosures, addendums, common area handling, and billing method all appear compliant. Now let's check whether the <strong>monthly tenant statement itself</strong> meets all Texas PUC requirements under §24.283.</div><button class="tc-btn" onclick="choose('${step.type==='rubs'?'sc_r1':'sc_s1'}')">Begin statement review →</button></div>`;return;}
+
+  if(step.outcome==='violation'){
+    updateProgress('Violation found',100);
+    el.innerHTML=`${back}<div class="violation"><div class="v-eyebrow">PUC Violation Found</div><div class="v-title">${step.title}</div><div class="v-rule">${step.rule}</div><div class="v-body">${step.body}</div>${step.exposure?`<div class="v-exposure">⚠ Financial exposure: ${step.exposure}</div>`:''}<div class="v-fix"><strong>How LoneStar Billing fixes this:</strong> ${step.fix}</div></div><button class="restart-btn" onclick="restart()">Start a new assessment</button>`;return;}
+
+  if(step.src==='complete'){
+    const steps=step.type==='rubs'?P3_RUBS:P3_SUB;
+    setPhase(3);updateProgress('All checks passed',100);
+    el.innerHTML=`<div class="success"><div class="s-eyebrow">Assessment Complete</div><div class="s-title">This property and statement meet all Texas PUC requirements</div><div class="s-body">All compliance questions and all ${steps.length} statement line item requirements are satisfied under §24.283. LoneStar Billing generates every statement to this standard automatically — no manual review required.</div><ul class="checklist">${steps.map(s=>`<li>${s.q.replace(/^Does the bill |^Is a |^If a |^If the /i,'').replace(/\?$/,'').replace(/^submeter could not be read/i,'Estimated bill handling').slice(0,80)}</li>`).join('')}</ul></div><button class="restart-btn" onclick="restart()">Start a new assessment</button>`;return;}
+
+  // Normal question
+  if(step.src==='p1'||step.src==='tr') setPhase(1);
+  else if(step.src==='p2') setPhase(2);
+  else if(step.src==='p3') setPhase(3);
+  updateProgress(step.label||'',pct(step));
+
+  const ref = step.ref ? `<div class="puc-badge">${step.ref}</div>` : '';
+  const opts = (step.opts||[]).map(o=>
+    `<button class="opt${o.w?' warn':''}" onclick="choose('${o.n}')">${o.t}</button>`
+  ).join('');
+
+  if(current==='start'){
+    el.innerHTML=`<div class="card"><div class="step-eyebrow">${step.label}</div>${ref}<div class="step-q">${step.q}</div><div class="step-note">${step.note}</div><div class="opts">${opts}</div></div>`;
+  } else {
+    el.innerHTML=`${back}<div class="card"><div class="step-eyebrow">${step.label}</div>${ref}<div class="step-q">${step.q}</div><div class="step-note">${step.note}</div><div class="opts">${opts}</div></div>`;
+  }
+}
+
+setPhase(1);updateProgress('Getting started',0);render();
+</script>
+</body>
+</html>
